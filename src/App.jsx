@@ -1,6 +1,43 @@
-import './App.css'
+import { useState } from "react";
+import axios from "axios";
+import "./App.css";
 
 function App() {
+  const [city, setCity] = useState("");
+  const [weather, setWeather] = useState(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+
+  const searchWeather = async () => {
+    if (!city.trim()) {
+      alert("Please enter city");
+      return;
+    }
+
+    setLoading(true);
+    setError("");
+    setWeather(null);
+
+    try {
+      const response = await axios.get(
+        `https://wttr.in/${city}?format=j1`
+      );
+
+      const data = response.data.current_condition[0];
+
+      setWeather({
+        city: city,
+        temp: data.temp_C,
+        humidity: data.humidity,
+        wind: data.windspeedKmph,
+      });
+    } catch (error) {
+      setError("Something went wrong");
+    }
+
+    setLoading(false);
+  };
+
   return (
     <div className="weather-app">
       <div className="weather-card">
@@ -11,18 +48,57 @@ function App() {
             type="text"
             placeholder="Enter city name..."
             className="search-input"
+            value={city}
+            onChange={(e) => setCity(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") {
+                searchWeather();
+              }
+            }}
           />
-          <button className="search-btn">Search</button>
+
+          <button
+            className="search-btn"
+            onClick={searchWeather}
+          >
+            Search
+          </button>
         </div>
 
-        <div className="weather-info">
-          <h2 className="city-name">Delhi</h2>
-          <p className="temperature">28°C</p>
-          <p className="description">Mostly Cloudy</p>
-        </div>
+        {loading && (
+          <p className="status-text">
+            Loading...
+          </p>
+        )}
+
+        {error && (
+          <p className="status-text error">
+            {error}
+          </p>
+        )}
+
+        {weather && (
+          <div className="weather-info">
+            <h2 className="city-name">
+              {weather.city}
+            </h2>
+
+            <h1 className="temperature">
+              {weather.temp}°C
+            </h1>
+
+            <p className="description">
+              💧 Humidity : {weather.humidity}%
+            </p>
+
+            <p className="description">
+              🌬 Wind : {weather.wind} km/h
+            </p>
+          </div>
+        )}
       </div>
     </div>
-  )
+  );
 }
 
-export default App
+export default App;
