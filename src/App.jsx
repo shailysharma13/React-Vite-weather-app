@@ -30,6 +30,8 @@ function App() {
         temp: data.temp_C,
         humidity: data.humidity,
         wind: data.windspeedKmph,
+        description: data.weatherDesc[0].value,
+        icon: data.weatherIconUrl[0].value,
       });
     } catch (error) {
       setError("Something went wrong");
@@ -82,7 +84,15 @@ function App() {
             <h2 className="city-name">
               {weather.city}
             </h2>
+            <img
+              src={weather.icon}
+              alt="Weather Icon"
+              className="weather-icon"
+            />
 
+            <p className="weather-desc">
+              {weather.description}
+            </p>
             <h1 className="temperature">
               {weather.temp}°C
             </h1>
